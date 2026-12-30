@@ -1,0 +1,24 @@
+# Python caches and bytecode
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Test cache
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Cached datasets (MNIST downloaded via fetch_openml)
+data/
+
+# OS metadata
+.DS_Store
+__MACOSX/
+._*
+
