@@ -113,31 +113,36 @@ With $\beta = 0.9$, that yields $\eta < 0.19$ ($10y^2$) and $\eta < 0.019$ ($100
 ### 2. Optimizer Update Equations
 Given parameter vector $\theta$ and gradient $g_t = \nabla L(\theta_{t-1})$:
 
-- **Gradient Descent / Mini-batch SGD:**
+#### Gradient Descent / Mini-batch SGD
 
-  ```math
-  \theta_t = \theta_{t-1} - \eta g_t
-  ```
+```math
+\theta_t = \theta_{t-1} - \eta g_t
+```
 
-- **Momentum ($\beta = 0.9$, $v_0 = 0$):**
+#### Momentum ($\beta = 0.9$, $v_0 = 0$)
 
-  ```math
-  v_t = \beta v_{t-1} + g_t, \qquad \theta_t = \theta_{t-1} - \eta v_t
-  ```
+```math
+\begin{aligned}
+v_t &= \beta v_{t-1} + g_t \\
+\theta_t &= \theta_{t-1} - \eta v_t
+\end{aligned}
+```
 
-  Retains a decaying memory of past gradients, accelerating along shallow directions while carrying inertia that can overshoot.
+Retains a decaying memory of past gradients, accelerating along shallow directions while carrying inertia that can overshoot.
 
-- **Adam ($\beta_1 = 0.9$, $\beta_2 = 0.999$, $\varepsilon = 10^{-8}$, $m_0 = v_0 = 0$, 1-indexed $t$):**
+#### Adam ($\beta_1 = 0.9$, $\beta_2 = 0.999$, $\varepsilon = 10^{-8}$, $m_0 = v_0 = 0$, 1-indexed $t$)
 
-  ```math
-  m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t, \qquad v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2
-  ```
+```math
+\begin{aligned}
+m_t &= \beta_1 m_{t-1} + (1 - \beta_1) g_t \\
+v_t &= \beta_2 v_{t-1} + (1 - \beta_2) g_t^2 \\
+\hat{m}_t &= \frac{m_t}{1 - \beta_1^t} \\
+\hat{v}_t &= \frac{v_t}{1 - \beta_2^t} \\
+\theta_t &= \theta_{t-1} - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \varepsilon}
+\end{aligned}
+```
 
-  ```math
-  \hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \qquad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}, \qquad \theta_t = \theta_{t-1} - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \varepsilon}
-  ```
-
-  Tracks both the mean direction ($m_t$) and uncentered variance ($v_t$) per parameter. Bias correction compensates for zero initialization during early steps.
+Tracks both the mean direction ($m_t$) and uncentered variance ($v_t$) per parameter. Bias correction compensates for zero initialization during early steps.
 
 ### 3. Softmax & Cross-Entropy Loss
 Row-wise subtraction of $\max_k Z_{ik}$ prevents floating-point overflow without changing the probabilities:
@@ -149,34 +154,48 @@ Average cross-entropy loss clips probabilities below at $\varepsilon = 10^{-12}$
 $$L = -\frac{1}{N} \sum_{i=1}^{N} \log \max(P_{i, y_i}, \varepsilon)$$
 
 ### 4. ReLU Activation & Derivative
-$$\text{ReLU}(z) = \max(0, z), \qquad \text{ReLU}'(z) = \begin{cases} 1 & z > 0 \\ 0 & z \le 0 \end{cases}$$
+
+```math
+\begin{aligned}
+\text{ReLU}(z) &= \max(0, z) \\
+\text{ReLU}'(z) &= \begin{cases} 1 & z > 0 \\ 0 & z \le 0 \end{cases}
+\end{aligned}
+```
 
 ### 5. Backpropagation (One-Hidden-Layer Network)
 Forward pass:
 
 ```math
-Z_1 = X W_1 + b_1, \qquad A_1 = \text{ReLU}(Z_1), \qquad Z_2 = A_1 W_2 + b_2, \qquad P = \text{softmax}(Z_2)
+\begin{aligned}
+Z_1 &= X W_1 + b_1 \\
+A_1 &= \text{ReLU}(Z_1) \\
+Z_2 &= A_1 W_2 + b_2 \\
+P &= \text{softmax}(Z_2)
+\end{aligned}
 ```
 
 Backward pass (for batch size $N$, using pre-update weights):
 
 ```math
-dZ_2 = \frac{P - Y}{N}, \qquad dW_2 = A_1^\top dZ_2, \qquad db_2 = \sum_{i=1}^{N} dZ_{2, i}
-```
-
-```math
-dA_1 = dZ_2 W_2^\top, \qquad dZ_1 = dA_1 \odot \text{ReLU}'(Z_1)
-```
-
-```math
-dW_1 = X^\top dZ_1, \qquad db_1 = \sum_{i=1}^{N} dZ_{1, i}
+\begin{aligned}
+dZ_2 &= \frac{P - Y}{N} \\
+dW_2 &= A_1^\top dZ_2 \\
+db_2 &= \sum_{i=1}^{N} dZ_{2, i} \\
+dA_1 &= dZ_2 W_2^\top \\
+dZ_1 &= dA_1 \odot \text{ReLU}'(Z_1) \\
+dW_1 &= X^\top dZ_1 \\
+db_1 &= \sum_{i=1}^{N} dZ_{1, i}
+\end{aligned}
 ```
 
 ### 6. Numerical Gradient Checking
 Every model verifies analytical gradients on small synthetic batches using central finite differences ($h = 10^{-5}$, `float64`):
 
 ```math
-\frac{\partial L}{\partial \theta} \approx \frac{L(\theta + h) - L(\theta - h)}{2h}, \qquad \text{relative error} = \frac{|g_{\text{ana}} - g_{\text{num}}|}{\max(|g_{\text{ana}}|, |g_{\text{num}}|, 10^{-12})}
+\begin{aligned}
+\frac{\partial L}{\partial \theta} &\approx \frac{L(\theta + h) - L(\theta - h)}{2h} \\
+\text{relative error} &= \frac{|g_{\text{ana}} - g_{\text{num}}|}{\max(|g_{\text{ana}}|, |g_{\text{num}}|, 10^{-12})}
+\end{aligned}
 ```
 
 - Day 4 (`SoftmaxRegression`): max relative error **`4.635e-10`** (tolerance `1e-6`).
