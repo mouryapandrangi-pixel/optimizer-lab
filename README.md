@@ -8,9 +8,16 @@ A 7-day, from-scratch exploration of **first-order optimization algorithms**, **
 
 Optimizer Lab progresses step by step from visualizing gradient descent on a 2D quadratic bowl to running a controlled, multi-seed comparison of **SGD**, **Momentum**, and **Adam** on a handwritten-digit neural network built completely from scratch — without PyTorch, TensorFlow, or Keras.
 
+### Why I Built This
+I love math and computer science, and I wanted to take calculus, linear algebra and stability analysis out of the textbook and make them run.
+
+I started with gradient descent on a simple 2D bowl, where you can watch a learning rate converge, oscillate or blow up. From there I added Momentum and Adam, then built a neural network and its backpropagation from scratch in NumPy, checking gradients numerically along the way.
+
+The last step was a comparison of SGD, Momentum and Adam on MNIST across three random seeds. Momentum scored highest in my setup, though SGD's best learning rate sat at the edge of my search, so I don't treat that as the final word.
+
 ### Motivation & Objectives
 - Build true mathematical intuition for how optimization algorithms move across curved loss landscapes.
-- Verify every analytical gradient against central finite differences before training.
+- Spot-check analytical gradients against central finite differences before training.
 - Practice reproducible, leak-free experimental methodology: fixed random seeds, validation-only hyperparameter tuning, identical initial parameters and mini-batch orderings, and an untouched test set.
 - Understand both the strengths and limitations of linear classifiers, shallow neural networks, and common optimizers.
 
