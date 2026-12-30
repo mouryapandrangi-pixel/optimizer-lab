@@ -114,15 +114,29 @@ With $\beta = 0.9$, that yields $\eta < 0.19$ ($10y^2$) and $\eta < 0.019$ ($100
 Given parameter vector $\theta$ and gradient $g_t = \nabla L(\theta_{t-1})$:
 
 - **Gradient Descent / Mini-batch SGD:**
-  $$\theta_t = \theta_{t-1} - \eta g_t$$
+
+  ```math
+  \theta_t = \theta_{t-1} - \eta g_t
+  ```
 
 - **Momentum ($\beta = 0.9$, $v_0 = 0$):**
-  $$v_t = \beta v_{t-1} + g_t, \qquad \theta_t = \theta_{t-1} - \eta v_t$$
+
+  ```math
+  v_t = \beta v_{t-1} + g_t, \qquad \theta_t = \theta_{t-1} - \eta v_t
+  ```
+
   Retains a decaying memory of past gradients, accelerating along shallow directions while carrying inertia that can overshoot.
 
 - **Adam ($\beta_1 = 0.9$, $\beta_2 = 0.999$, $\varepsilon = 10^{-8}$, $m_0 = v_0 = 0$, 1-indexed $t$):**
-  $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t, \qquad v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
-  $$\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \qquad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}, \qquad \theta_t = \theta_{t-1} - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \varepsilon}$$
+
+  ```math
+  m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t, \qquad v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2
+  ```
+
+  ```math
+  \hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \qquad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}, \qquad \theta_t = \theta_{t-1} - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \varepsilon}
+  ```
+
   Tracks both the mean direction ($m_t$) and uncentered variance ($v_t$) per parameter. Bias correction compensates for zero initialization during early steps.
 
 ### 3. Softmax & Cross-Entropy Loss
@@ -139,17 +153,31 @@ $$\text{ReLU}(z) = \max(0, z), \qquad \text{ReLU}'(z) = \begin{cases} 1 & z > 0 
 
 ### 5. Backpropagation (One-Hidden-Layer Network)
 Forward pass:
-$$Z_1 = X W_1 + b_1, \qquad A_1 = \text{ReLU}(Z_1), \qquad Z_2 = A_1 W_2 + b_2, \qquad P = \text{softmax}(Z_2)$$
+
+```math
+Z_1 = X W_1 + b_1, \qquad A_1 = \text{ReLU}(Z_1), \qquad Z_2 = A_1 W_2 + b_2, \qquad P = \text{softmax}(Z_2)
+```
 
 Backward pass (for batch size $N$, using pre-update weights):
-$$dZ_2 = \frac{P - Y}{N}, \qquad dW_2 = A_1^\top dZ_2, \qquad db_2 = \sum_{i=1}^{N} dZ_{2, i}$$
-$$dA_1 = dZ_2 W_2^\top, \qquad dZ_1 = dA_1 \odot \text{ReLU}'(Z_1)$$
-$$dW_1 = X^\top dZ_1, \qquad db_1 = \sum_{i=1}^{N} dZ_{1, i}$$
+
+```math
+dZ_2 = \frac{P - Y}{N}, \qquad dW_2 = A_1^\top dZ_2, \qquad db_2 = \sum_{i=1}^{N} dZ_{2, i}
+```
+
+```math
+dA_1 = dZ_2 W_2^\top, \qquad dZ_1 = dA_1 \odot \text{ReLU}'(Z_1)
+```
+
+```math
+dW_1 = X^\top dZ_1, \qquad db_1 = \sum_{i=1}^{N} dZ_{1, i}
+```
 
 ### 6. Numerical Gradient Checking
 Every model verifies analytical gradients on small synthetic batches using central finite differences ($h = 10^{-5}$, `float64`):
 
-$$\frac{\partial L}{\partial \theta} \approx \frac{L(\theta + h) - L(\theta - h)}{2h}, \qquad \text{rel\_error} = \frac{|g_{\text{ana}} - g_{\text{num}}|}{\max(|g_{\text{ana}}|, |g_{\text{num}}|, 10^{-12})}$$
+```math
+\frac{\partial L}{\partial \theta} \approx \frac{L(\theta + h) - L(\theta - h)}{2h}, \qquad \text{relative error} = \frac{|g_{\text{ana}} - g_{\text{num}}|}{\max(|g_{\text{ana}}|, |g_{\text{num}}|, 10^{-12})}
+```
 
 - Day 4 (`SoftmaxRegression`): max relative error **`4.635e-10`** (tolerance `1e-6`).
 - Day 5 (`OneHiddenLayerNN`, checked safely away from ReLU's kink at `0` with `min|Z1| = 1.724e-01`): max relative error **`2.537e-09`** (tolerance `1e-6`).
